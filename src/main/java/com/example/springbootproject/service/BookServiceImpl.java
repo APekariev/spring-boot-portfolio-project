@@ -8,8 +8,8 @@ import com.example.springbootproject.mapper.BookMapper;
 import com.example.springbootproject.model.Book;
 import com.example.springbootproject.repository.BookRepository;
 import com.example.springbootproject.repository.BookSpecificationBuilder;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -28,10 +28,9 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public List<BookDto> getAll() {
-        return bookRepository.findAll().stream()
-                .map(bookMapper::convertModelToDto)
-                .toList();
+    public Page<BookDto> getAll(Pageable pageable) {
+        return bookRepository.findAll(pageable)
+                .map(bookMapper::convertModelToDto);
     }
 
     @Override
@@ -62,10 +61,8 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public List<BookDto> searchBooks(BookSearchParametersDto searchParameters, Pageable pageable) {
+    public Page<BookDto> searchBooks(BookSearchParametersDto searchParameters, Pageable pageable) {
         return bookRepository.findAll(bookSpecificationBuilder.build(searchParameters), pageable)
-                .stream()
-                .map(bookMapper::convertModelToDto)
-                .toList();
+                .map(bookMapper::convertModelToDto);
     }
 }

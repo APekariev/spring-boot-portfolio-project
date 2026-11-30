@@ -4,9 +4,14 @@ import com.example.springbootproject.dto.BookDto;
 import com.example.springbootproject.dto.BookSearchParametersDto;
 import com.example.springbootproject.dto.CreateBookRequestDto;
 import com.example.springbootproject.service.BookService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,41 +27,59 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/books")
+@Tag(name = "Book management",
+        description = "Endpoints for managing books")
 @RequiredArgsConstructor
 public class BookController {
     private final BookService bookService;
 
     @GetMapping
-    public List<BookDto> getAll() {
-        return bookService.getAll();
+    @Operation(summary = "Get all books", description = "Retrieve a list "
+            + "of all available books")
+    public Page<BookDto> getAll(@ParameterObject Pageable pageable) {
+        return bookService.getAll(pageable);
     }
 
     @GetMapping("/{id}")
-    public BookDto getBookById(@PathVariable Long id) {
+    @Operation(summary = "Get book by id", description = "Retrieve a particular "
+            + "book by id")
+    public BookDto getBookById(@Parameter(description = "Book id",
+            example = "1") @PathVariable Long id) {
         return bookService.getById(id);
     }
 
     @PostMapping
+    @ApiResponse(responseCode = "201", description = "Book created")
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Create a book", description = "Create "
+            + "a book in the database")
     public BookDto createBook(@RequestBody @Valid CreateBookRequestDto bookDto) {
         return bookService.save(bookDto);
     }
 
     @PutMapping("/{id}")
-    public BookDto updateBook(@PathVariable Long id,
+    @Operation(summary = "Update a book", description = "Update a book "
+            + "in the database by id")
+    public BookDto updateBook(@Parameter(description = "Book id",
+            example = "1") @PathVariable Long id,
                               @Valid @RequestBody CreateBookRequestDto bookRequestDto) {
         return bookService.update(id, bookRequestDto);
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a book", description = "Delete a book from "
+            + "the database")
+    @ApiResponse(responseCode = "404", description = "Book not found")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@Parameter(description = "Book id", example = "1")
+                           @PathVariable Long id) {
         bookService.delete(id);
     }
 
     @GetMapping("/search")
-    public List<BookDto> searchBooks(@ModelAttribute BookSearchParametersDto searchParameters,
-                                     Pageable pageable) {
+    public Page<BookDto> searchBooks(@ParameterObject
+                                         @ModelAttribute BookSearchParametersDto searchParameters,
+                                     @ParameterObject Pageable pageable) {
         return bookService.searchBooks(searchParameters, pageable);
     }
 }

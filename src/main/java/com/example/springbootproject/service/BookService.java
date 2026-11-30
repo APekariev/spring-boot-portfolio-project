@@ -3,13 +3,13 @@ package com.example.springbootproject.service;
 import com.example.springbootproject.dto.BookDto;
 import com.example.springbootproject.dto.BookSearchParametersDto;
 import com.example.springbootproject.dto.CreateBookRequestDto;
-import java.util.List;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface BookService {
     BookDto save(CreateBookRequestDto bookDto);
 
-    List<BookDto> getAll();
+    Page<BookDto> getAll(Pageable pageable);
 
     BookDto getById(long id);
 
@@ -17,6 +17,6 @@ public interface BookService {
 
     BookDto update(Long id, CreateBookRequestDto bookRequestDto);
 
-    List<BookDto> searchBooks(BookSearchParametersDto searchParameters, Pageable pageable);
+    Page<BookDto> searchBooks(BookSearchParametersDto searchParameters, Pageable pageable);
 
 }
