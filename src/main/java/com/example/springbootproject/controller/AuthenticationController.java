@@ -3,35 +3,32 @@ package com.example.springbootproject.controller;
 import com.example.springbootproject.dto.UserRegistrationRequestDto;
 import com.example.springbootproject.dto.UserResponseDto;
 import com.example.springbootproject.exception.RegistrationException;
-import com.example.springbootproject.security.UserRegistrationService;
-import com.example.springbootproject.service.UserService;
+import com.example.springbootproject.security.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping
+@RequestMapping("/auth")
 @RequiredArgsConstructor
+@Tag(name = "User authentication", description = "Endpoints for a user authentication")
 public class AuthenticationController {
-    private final UserRegistrationService userRegistrationService;
     private final UserService userService;
 
-    @PostMapping("auth/registration")
+    @PostMapping("/registration")
+    @Operation(summary = "Register a user", description = "Add a user to the database")
+    @ApiResponse(responseCode = "201", description = "User is registered")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponseDto register(@Valid @RequestBody UserRegistrationRequestDto request)
             throws RegistrationException {
-        return userRegistrationService.register(request);
-    }
-
-    @GetMapping("/user")
-    public UserResponseDto findUser(@RequestParam String email) {
-        return userService.getUserByEmail(email);
+        return userService.register(request);
     }
 }
