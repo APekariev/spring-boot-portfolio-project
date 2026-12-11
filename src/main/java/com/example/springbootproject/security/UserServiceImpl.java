@@ -21,7 +21,8 @@ public class UserServiceImpl implements UserService {
     public UserResponseDto register(UserRegistrationRequestDto request)
             throws RegistrationException {
         if (userRepository.existsByEmail(request.email())) {
-            throw new RegistrationException("The user with the email specified already exists");
+            throw new RegistrationException("The user with the email "
+                    + request.email() + " already exists");
         }
         User user = userMapper.convertFromDtoToModel(request);
         String encodedPassword = passwordEncoder.encode(request.password());
