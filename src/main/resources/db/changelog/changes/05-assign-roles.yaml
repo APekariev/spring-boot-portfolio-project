@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: insert-default-roles
+      author: springbootproject
+      changes:
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: name
+                  value: USER
+
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: name
+                  value: ADMIN
+  - changeSet:
+      id: assign-user-role
+      author: springbootproject
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO users_roles (user_id, role_id)
+              SELECT u.id, r.id
+              FROM users u
+              CROSS JOIN roles r
+              WHERE r.name = 'USER';
+  - changeSet:
+      id: assign-admin-role
+      author: springbootproject
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO users_roles (user_id, role_id)
+              SELECT u.id, r.id
+              FROM users u
+              CROSS JOIN roles r
+              WHERE u.email = 'john@example.com'
+                AND r.name = 'ADMIN';
