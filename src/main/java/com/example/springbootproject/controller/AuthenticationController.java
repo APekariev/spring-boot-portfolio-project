@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthenticationController {
     private final UserService userService;
 
-    @PostMapping("/register")
+    @PostMapping("/registration")
     @Operation(summary = "Register a user", description = "Add a user to the database")
     @ApiResponse(responseCode = "201", description = "User is registered")
     @ResponseStatus(HttpStatus.CREATED)

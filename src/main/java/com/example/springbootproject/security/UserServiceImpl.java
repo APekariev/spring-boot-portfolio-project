@@ -2,6 +2,7 @@ package com.example.springbootproject.security;
 
 import com.example.springbootproject.dto.UserRegistrationRequestDto;
 import com.example.springbootproject.dto.UserResponseDto;
+import com.example.springbootproject.exception.EntityNotFoundException;
 import com.example.springbootproject.exception.RegistrationException;
 import com.example.springbootproject.mapper.UserMapper;
 import com.example.springbootproject.model.Role;
@@ -9,6 +10,7 @@ import com.example.springbootproject.model.RoleName;
 import com.example.springbootproject.model.User;
 import com.example.springbootproject.repository.role.RoleRepository;
 import com.example.springbootproject.repository.user.UserRepository;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -32,9 +34,9 @@ public class UserServiceImpl implements UserService {
         String encodedPassword = passwordEncoder.encode(request.password());
         user.setPassword(encodedPassword);
         Role userRole = roleRepository.findByName(RoleName.USER)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Default USER role does not exist"));
-        user.getRoles().add(userRole);
+                .orElseThrow(() -> new EntityNotFoundException(
+                        RoleName.USER + " role was not found"));
+        user.setRoles(Set.of(userRole));
         User savedUser = userRepository.save(user);
         return userMapper.convertFromModelToDto(savedUser);
     }
