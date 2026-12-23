@@ -1,14 +1,9 @@
 package com.example.springbootproject.config;
 
 import com.example.springbootproject.security.JwtAuthenticationFilter;
-import io.swagger.v3.oas.models.Components;
-import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.security.SecurityRequirement;
-import io.swagger.v3.oas.models.security.SecurityScheme;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -42,16 +37,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(
                         auth -> auth
-                                .requestMatchers(HttpMethod.POST,
-                                        "/auth/registration")
-                                .permitAll()
-                                .requestMatchers(HttpMethod.POST,
-                                        "/auth/login")
-                                .permitAll()
                                 .requestMatchers(
-                                        "/swagger-ui.html",
+                                        "/auth/**",
                                         "/swagger-ui/**",
-                                        "/v3/api-docs",
                                         "/v3/api-docs/**")
                                 .permitAll()
                                 .anyRequest()
@@ -71,17 +59,5 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration authenticationConfiguration) {
         return authenticationConfiguration.getAuthenticationManager();
-    }
-
-    @Bean
-    public OpenAPI customOpenApi() {
-        return new OpenAPI().components(new Components()
-                .addSecuritySchemes("BearerAuth",
-                        new SecurityScheme()
-                                .type(SecurityScheme.Type.HTTP)
-                                .scheme("Bearer")
-                                .bearerFormat("JWT")))
-                .addSecurityItem(new SecurityRequirement()
-                        .addList("BearerAuth"));
     }
 }
